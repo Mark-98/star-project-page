@@ -60,23 +60,23 @@
             <div class="hero-visual-rail">
               <div class="hero-stage stage-one">
                 <div class="stage-count">01</div>
-                <div class="stage-head"><span class="stage-symbol">◎</span><span class="stage-kind">LEARN CONTROL</span></div>
-                <h2>Learn to solve the task.</h2>
-                <p>Train a visual encoder and policy in the original environment with mild image augmentation.</p>
+                <div class="stage-head"><span class="stage-symbol">◎</span><span class="stage-kind">LEARN THE TASK</span></div>
+                <h2>Learn how to act.</h2>
+                <p>Train the agent to choose actions from camera images in the original environment. Save the images for the next stage.</p>
                 <div class="stage-pill-list"><span>Online RL</span><span>Dynamics prediction</span></div>
               </div>
-              <div class="hero-connector hero-connector-inline"><span>Freeze encoder and policy</span><span aria-hidden="true">→</span></div>
+              <div class="hero-connector hero-connector-inline"><span>Keep the encoder and policy fixed</span><span aria-hidden="true">→</span></div>
               <div class="hero-stage stage-two">
                 <div class="stage-count">02</div>
-                <div class="stage-head"><span class="stage-symbol">◇</span><span class="stage-kind">BUILD VISUAL ROBUSTNESS</span></div>
-                <h2>Handle visual changes.</h2>
-                <p>Train a separate encoder to match the frozen features from visually altered replay images.</p>
+                <div class="stage-head"><span class="stage-symbol">◇</span><span class="stage-kind">ADAPT TO VISUAL CHANGES</span></div>
+                <h2>Learn from altered images.</h2>
+                <p>Change the colors or background of a saved image. Train a new encoder to match the features the original encoder produced before the change.</p>
                 <div class="stage-pill-list"><span>Stored training data</span><span>Fixed policy</span></div>
               </div>
             </div>
             <div class="hero-visual-bottom"><span class="status-light"></span> SAME POLICY. MORE ROBUST VISION.</div>
           </div>
-          <div class="hero-footnotes"><span><span class="tick">✓</span> Policy stays fixed</span><span><span class="tick">✓</span> Uses stored data</span><span><span class="tick">✓</span> No test-time training</span></div>
+          <div class="hero-footnotes"><span><span class="tick">✓</span> Policy stays fixed</span><span><span class="tick">✓</span> No new data collection</span><span><span class="tick">✓</span> No test-time training</span></div>
         </div>
       </div>
     </section>
@@ -94,32 +94,32 @@
     <section class="section motivation-section" id="motivation">
       <div class="container">
         <div class="section-header">
-          <div><span class="section-label">01 <span>/</span> MOTIVATION</span><h2>Why separate<br>control and robustness?</h2></div>
-          <p class="section-deck">Robustness objectives and the critic can push on the same representation while online training is still changing its meaning.</p>
+          <div><span class="section-label">01 <span>/</span> MOTIVATION</span><h2>What should a robot learn to ignore?</h2></div>
+          <p class="section-deck">If a door handle moves a few centimeters, the robot should adjust its reach. If only the wall color changes, it should reach for the same spot.</p>
         </div>
         <div class="motivation-comparison">
           <article class="compare-card compare-coupled">
             <span class="compare-caption">JOINT TRAINING</span>
-            <div class="mini-flow"><span>Learn control</span><b>+</b><span>Learn robustness</span></div>
-            <div class="mini-flow-arrow">↓</div>
-            <div class="flow-end">Both update the same encoder</div>
-            <p>Robustness updates can change the features the policy is still learning to use.</p>
+            <div class="mini-flow"><span>Learn where to reach</span><b>+</b><span>Ignore the background</span></div>
+            <div class="mini-flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-end">One encoder learns both at once</div>
+            <p>The policy needs precise cues about the handle’s position. Training the encoder to ignore background changes can weaken those cues while the policy is still learning.</p>
           </article>
           <div class="compare-arrow" aria-hidden="true">→</div>
           <article class="compare-card compare-star">
-            <span class="compare-caption">STAR: CONTROL FIRST, ROBUSTNESS NEXT</span>
-            <div class="mini-flow"><span>Learn control</span><b>→</b><span>Freeze encoder and policy</span></div>
-            <div class="mini-flow-arrow">↓</div>
-            <div class="flow-end">Train a separate robust encoder</div>
-            <p>Match the frozen encoder's features using visually altered replay images. Keep the policy fixed.</p>
+            <span class="compare-caption">STAR IN TWO STAGES</span>
+            <div class="mini-flow"><span>Learn where to reach</span><b>→</b><span>Freeze encoder and policy</span></div>
+            <div class="mini-flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-end">Train a second encoder</div>
+            <p>The original encoder extracts features from a saved image. The second encoder sees an altered version of that image and learns to reproduce the same features for the policy.</p>
           </article>
         </div>
         <figure class="figure-panel diagnostic-panel">
-          <div class="figure-panel-head"><div><span class="figure-kicker">FIGURE 1 / EMPIRICAL DIAGNOSTIC</span><h3>Coupled learning shows higher drift and TD residuals.</h3></div><div class="figure-head-actions"><span class="figure-sidenote">DrQ normalized to 1.0</span><a href="assets/motivation_diagnostics.svg" target="_blank" rel="noopener">Enlarge SVG ↗</a></div></div>
+          <div class="figure-panel-head"><div><span class="figure-kicker">FIGURE 1 / DURING TRAINING</span><h3>How much do the features change for the same image?</h3></div><div class="figure-head-actions"><span class="figure-sidenote">Drift and TD error relative to DrQ (1.0)</span><a href="assets/motivation_diagnostics.svg" target="_blank" rel="noopener">Enlarge SVG ↗</a></div></div>
           <a class="figure-fullres-link diagnostic-fullres" href="assets/motivation_diagnostics.svg" target="_blank" rel="noopener" title="Open original vector figure at full resolution">
             <picture><source srcset="assets/motivation_diagnostics.svg" type="image/svg+xml"><img src="assets/motivation_diagnostics.png" alt="Paper's Figure 1 comparing in-distribution return, representation drift and normalized temporal-difference error across DMC and Robosuite." loading="lazy" decoding="async"></picture>
           </a>
-          <figcaption>Compared with DrQ, coupled-learning methods exhibit increased representation drift and normalized TD error. On Robosuite, the measured values reach <strong>4.54×</strong> and <strong>5.57×</strong>, respectively. These are diagnostics of association, not proof of causality. <span class="mobile-figure-note">On mobile, swipe across the figure to inspect the details.</span></figcaption>
+          <figcaption>Representation drift measures how much the features of the same image change during training. On both benchmarks, all three joint training methods showed more drift and higher normalized TD error than DrQ. On Robosuite, SVEA had <strong>4.54×</strong> the drift and <strong>5.57×</strong> the normalized TD error of DrQ. These measurements alone cannot tell us whether drift caused the larger prediction errors. <span class="mobile-figure-note">On mobile, swipe across the figure to inspect the details.</span></figcaption>
         </figure>
       </div>
     </section>
@@ -127,8 +127,8 @@
     <section class="section method-section" id="method">
       <div class="container">
         <div class="section-header">
-          <div><span class="section-label">02 <span>/</span> METHOD</span><h2>Two stages.<br>One fixed interface.</h2></div>
-          <p class="section-deck">STAR is the full framework. Post-Representation Alignment (PRA) is the offline second stage that recovers the control reference from perturbed observations.</p>
+          <div><span class="section-label">02 <span>/</span> METHOD</span><h2>A new encoder.<br>The same policy.</h2></div>
+          <p class="section-deck">STAR trains a second encoder to reproduce the visual features the policy already uses. We call this offline step Post-Representation Alignment (PRA).</p>
         </div>
         <figure class="figure-panel method-figure">
           <div class="figure-panel-head"><div><span class="figure-kicker">FIGURE 2 / STAR FRAMEWORK</span><h3>From control-oriented learning to offline alignment</h3></div><div class="figure-head-actions"><span class="figure-sidenote">NeurIPS 2026 · Fig. 2</span><a href="assets/method_overview.svg" target="_blank" rel="noopener">Enlarge SVG ↗</a></div></div>
@@ -138,11 +138,11 @@
           <figcaption>The reference encoder and downstream controller are fixed in Stage 2. Only the robust encoder and alignment module receive updates. <span class="mobile-figure-note">On mobile, swipe across the figure to inspect the details.</span></figcaption>
         </figure>
         <div class="step-grid">
-          <article class="step-card"><span class="step-head"><span class="step-number">STAGE 01</span><span class="step-icon">01 ↗</span></span><h3>Learn control</h3><p>Train a DrQ-style actor–critic on weakly augmented source observations. An auxiliary forward-dynamics objective helps form a control-relevant latent reference.</p><div class="step-detail">Critic loss + λ × dynamics loss</div></article>
-          <article class="step-card step-emphasis"><span class="step-head"><span class="step-number">STAGE 02 / PRA</span><span class="step-icon">02 ↗</span></span><h3>Align offline</h3><p>Initialize a robust encoder from the control encoder. Use the retained replay buffer with paired weak/strong views, and train the robust pathway against a frozen target.</p><div class="step-detail">Robust latent ≈ stopgrad(reference latent)</div></article>
-          <article class="step-card"><span class="step-head"><span class="step-number">INFERENCE</span><span class="step-icon">03 ↗</span></span><h3>Reuse the controller</h3><p>Replace the source encoder with the aligned robust encoder and adapter. Pass its features to the original actor or action-generation module unchanged.</p><div class="step-detail">No downstream policy retraining</div></article>
+          <article class="step-card"><span class="step-head"><span class="step-number">STAGE 01</span><span class="step-icon">01 ↗</span></span><h3>Train the policy</h3><p>Train a DrQ-style agent on images with small visual changes. The agent also learns to predict how each action will change the visual features.</p><div class="step-detail">Critic loss + λ × dynamics loss</div></article>
+          <article class="step-card step-emphasis"><span class="step-head"><span class="step-number">STAGE 02 / PRA</span><span class="step-icon">02 ↗</span></span><h3>Align visual features</h3><p>Keep the original encoder fixed. Train a new encoder and its adapter to recover the same visual features from altered images.</p><div class="step-detail">Robust latent ≈ stopgrad(reference latent)</div></article>
+          <article class="step-card"><span class="step-head"><span class="step-number">INFERENCE</span><span class="step-icon">03 ↗</span></span><h3>Use the same policy</h3><p>Pass each camera image through the new encoder and its adapter. The original policy uses these features to choose the next action.</p><div class="step-detail">No downstream policy retraining</div></article>
         </div>
-        <div class="method-specs"><div><span class="spec-number">500K</span><span>Stage-1 RL environment steps</span></div><div><span class="spec-number">100K</span><span>Stage-2 offline updates (visual RL)</span></div><div><span class="spec-number">0</span><span>Additional environment steps in Stage 2</span></div><p>These budgets refer to the visual RL experiments. The Diffusion Policy adaptation uses a separate 20-epoch offline alignment schedule.</p></div>
+        <div class="method-specs"><div><span class="spec-number">500K</span><span>Stage-1 RL environment steps</span></div><div><span class="spec-number">100K</span><span>Stage-2 offline updates (visual RL)</span></div><div><span class="spec-number">0</span><span>New interactions with the environment in Stage 2</span></div><p>These budgets refer to the visual RL experiments. The Diffusion Policy adaptation uses a separate 20-epoch offline alignment schedule.</p></div>
       </div>
     </section>
 
