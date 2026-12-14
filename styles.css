@@ -235,9 +235,6 @@ img, video { max-width: 100%; display: block; }
 .hero-connector-inline span:last-child {
   font-size: 30px;
 }
-.paper-authors { margin-top: 18px; color: #4d5568; font-size: 16px; font-weight: 630; letter-spacing: -.01em; }
-.paper-authors span { color: #b4bac8; margin-inline: 8px; }
-.paper-affiliations { margin-top: 8px; color: #7a8397; font-size: 14px; }
 .hero-footnotes { margin-top: 22px; }
 
 /* Shared sections */
@@ -505,10 +502,35 @@ img, video { max-width: 100%; display: block; }
 
 
 /* Public NeurIPS 2026 poster metadata */
-.paper-authors { margin: 20px 0 0; font-size: 14px; line-height: 1.75; font-weight: 760; color: #353d50; letter-spacing: -.015em; }
-.paper-authors span { padding: 0 5px; color: #a9afbf; font-weight: 400; }
+.paper-authors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 20px;
+  margin: 20px auto 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 760;
+  color: #353d50;
+  letter-spacing: -.015em;
+}
+.paper-authors li { width: min(145px, calc(50% - 10px)); }
+.paper-authors a {
+  display: block;
+  color: var(--violet-deep);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 2;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.paper-authors a:hover, .paper-authors a:focus-visible { text-decoration: underline; }
 .paper-affiliations { margin: 4px 0 0; font-size: 11px; line-height: 1.7; color: #8992a3; }
-@media (max-width: 760px) { .paper-authors { font-size: 12px; } .paper-affiliations { font-size: 10px; } }
+@media (max-width: 880px) { .paper-authors { max-width: 500px; } }
+@media (max-width: 760px) { .paper-affiliations { font-size: 10px; } }
 
 
 /* High-resolution paper figures and benchmark source images */
@@ -563,7 +585,6 @@ img, video { max-width: 100%; display: block; }
   .hero-resource-buttons .button-github { grid-column: 1 / -1; }
   .hero h1 { font-size: clamp(38px, 11.6vw, 58px); }
   .hero-subtitle { font-size: 18px; }
-  .paper-authors { font-size: 14px; }
   .paper-affiliations { font-size: 12px; }
   .hero-visual-wide { margin-top: 24px; }
   .hero-stage { min-height: auto; }
